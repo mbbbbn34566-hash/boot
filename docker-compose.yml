@@ -1,0 +1,35 @@
+# تشغيل تجريبي محلي: Redis + ماستر + عاملان مستقلان.
+# في الإنتاج: كل عامل يُنشر على سيرفر منفصل (Render/Railway).
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  master:
+    build: { context: ., dockerfile: master/Dockerfile }
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN}
+      TELEGRAM_ADMIN_ID: ${TELEGRAM_ADMIN_ID}
+      ACCOUNTS_LIST: ghayhab,hajj
+    depends_on: [redis]
+
+  worker_ghayhab:
+    build: { context: ., dockerfile: worker/Dockerfile }
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      WORKER_NAME: ghayhab
+      WORKER_LABEL: غَيْهَب
+      IG_USER_ID: ${GHAYHAB_IG_ID}
+      IG_TOKEN: ${GHAYHAB_TOKEN}
+    depends_on: [redis]
+
+  worker_hajj:
+    build: { context: ., dockerfile: worker/Dockerfile }
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      WORKER_NAME: hajj
+      WORKER_LABEL: المشرفون للحج والعمرة
+      IG_USER_ID: ${HAJJ_IG_ID}
+      IG_TOKEN: ${HAJJ_TOKEN}
+    depends_on: [redis]
